@@ -16,6 +16,13 @@
 import asyncio
 import itertools
 
+# Python 3.10+ no longer creates an implicit event loop — create one explicitly
+# before pyrogram's sync wrapper tries to call asyncio.get_event_loop().
+try:
+    asyncio.get_event_loop()
+except RuntimeError:
+    asyncio.set_event_loop(asyncio.new_event_loop())
+
 from pyrogram import filters
 
 from . import LOGS, conf, events, pyro, re, tele
