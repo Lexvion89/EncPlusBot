@@ -1,4 +1,4 @@
-# [ENC-AI] — Enhanced Telegram Video Encoder
+# [ENCPLUSBOT] — Enhanced Telegram Video Encoder
 
 [![pyLint](https://github.com/Nubuki-all/Tg-encoder/actions/workflows/pyLint.yml/badge.svg?branch=main)](https://github.com/Nubuki-all/Tg-encoder/actions/workflows/pyLint.yml)
 [![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy)
