@@ -1,3 +1,5 @@
+import requests
+
 from bot.config import _bot, conf
 from bot.fun.emojis import enmoji, enmoji2
 from bot.fun.quips import enquip, enquip2
@@ -25,31 +27,46 @@ async def start_aria2p():
         aria2.remove(downloads, force=True, files=True, clean=True)
         _bot.aria2 = aria2
         _bot.sas = True
+        LOGS.info("✓ aria2 RPC started successfully")
 
-    except Exception:
-        await logger(Exception, critical=True)
-        # return None
+    except (ConnectionRefusedError, requests.exceptions.ConnectionError, Exception) as e:
+        LOGS.warning(f"aria2 RPC not available: {type(e).__name__}. Bot can still run but torrent/aria2 downloads may fail.")
+        _bot.sas = False
 
 
 async def start_qbit():
-    os.system(
-        f"qbittorrent-nox -d --webui-port={conf.QBIT_PORT} --profile={os.getcwd()}/qbit"
-    )
-    os.system(
-        f"qbittorrent-nox -d --webui-port={conf.QBIT_PORT2} --profile={os.getcwd()}/qbit  --configuration=1"
-    )
-    # TO_DO: Properly check if qbit is fully operational.
-    _bot.sqs = True
+    try:
+        ret1 = os.system(
+            f"qbittorrent-nox -d --webui-port={conf.QBIT_PORT} --profile={os.getcwd()}/qbit"
+        )
+        ret2 = os.system(
+            f"qbittorrent-nox -d --webui-port={conf.QBIT_PORT2} --profile={os.getcwd()}/qbit  --configuration=1"
+        )
+        if ret1 == 0 and ret2 == 0:
+            _bot.sqs = True
+            LOGS.info("✓ qBittorrent instances started successfully")
+        else:
+            LOGS.warning(f"qBittorrent failed to start (ret: {ret1}, {ret2}). Bot can still run but torrent downloads may fail.")
+            _bot.sqs = False
+    except Exception as e:
+        LOGS.warning(f"qBittorrent startup error: {e}. Bot can still run but torrent downloads may fail.")
+        _bot.sqs = False
 
 
 async def start_rpc():
-    os.system(
-        f"aria2c --enable-rpc=true --rpc-max-request-size=1024M --rpc-listen-port={conf.ARIA2_PORT} "
-        "--seed-time=0 --follow-torrent=mem --summary-interval=0 --daemon=true --allow-overwrite=true "
-        "--user-agent=Wget/1.12 "
-        "--max-connection-per-server=10 --http-accept-gzip=true --split=10 --disk-cache=40M "
-        "--min-split-size=10M --optimize-concurrent-downloads=true"
-    )
+    try:
+        ret = os.system(
+            f"aria2c --enable-rpc=true --rpc-max-request-size=1024M --rpc-listen-port={conf.ARIA2_PORT} "
+            "--seed-time=0 --follow-torrent=mem --summary-interval=0 --daemon=true --allow-overwrite=true "
+            "--user-agent=Wget/1.12 "
+            "--max-connection-per-server=10 --http-accept-gzip=true --split=10 --disk-cache=40M "
+            "--min-split-size=10M --optimize-concurrent-downloads=true"
+        )
+        if ret != 0:
+            LOGS.warning(f"aria2c daemon failed to start (exit code: {ret})")
+    except Exception as e:
+        LOGS.warning(f"aria2c startup error: {e}")
+    
     if not _bot.started:
         await asyncio.sleep(1)
         await start_aria2p()

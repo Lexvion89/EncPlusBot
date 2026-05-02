@@ -148,17 +148,17 @@ async def something():
 async def thing():
     try:
         while get_var("paused"):
-            await asyncio.sleep(10)
+            await asyncio.sleep(1)
         queue = get_queue()
         if not queue:
-            await asyncio.sleep(1.5)
+            await asyncio.sleep(0.5)
             return
         while True:
             queue_no = len(queue)
-            await asyncio.sleep(2)
+            await asyncio.sleep(0.5)
             if len(queue) == queue_no:
                 break
-            await asyncio.sleep(10)
+            await asyncio.sleep(1)
         # user = int(OWNER.split()[0])
         queue_id = list(queue.keys())[0]
         chat_id, msg_id = queue_id
