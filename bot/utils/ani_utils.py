@@ -691,6 +691,10 @@ async def simplecap(
 ):
     try:
         name, fil2, fil3 = await filter_name(name, _filter)
+        a_con = None
+        encr = None
+        if encoder:
+            encr = encoder.replace("@", "", 1)
         ## Get info ##
         parsed = anitopy.parse(name)
         # title

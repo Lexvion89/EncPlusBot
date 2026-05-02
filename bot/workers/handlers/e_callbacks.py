@@ -13,7 +13,7 @@ from bot.utils.batch_utils import get_batch_list
 from bot.utils.bot_utils import decode, enc_canceller
 from bot.utils.bot_utils import encode_job as ejob
 from bot.utils.bot_utils import get_queue, hbs, time_formatter, u_cancelled
-from bot.utils.log_utils import logger
+from bot.utils.log_utils import log, logger
 from bot.utils.msg_utils import clean_old_message, turn, user_is_owner
 from bot.utils.os_utils import file_exists, s_remove
 
@@ -175,7 +175,8 @@ async def stats(e):
 #######! DOWNLOAD CALLBACK HANDLERS !#######
 
 
-async def dl_stat(client, query):
+async def dl_stat(*args):
+    query = args[-1]
     try:
         query.data.split()
         msg = query.message
@@ -212,7 +213,8 @@ async def dl_stat(client, query):
         await query.answer(ans, cache_time=0, show_alert=True)
 
 
-async def download_button_callback(client, callback_query):
+async def download_button_callback(*args):
+    callback_query = args[-1]
     try:
         msg = callback_query.message
         if not msg:

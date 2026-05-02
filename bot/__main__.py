@@ -15,6 +15,7 @@
 
 import asyncio
 import itertools
+import sys
 
 # Python 3.10+ no longer creates an implicit event loop — create one explicitly
 # before pyrogram's sync wrapper tries to call asyncio.get_event_loop().
@@ -31,7 +32,14 @@ from .utils.msg_utils import event_handler
 from .workers.handlers.dev import bash
 from .workers.handlers.dev import eval as eval_
 from .workers.handlers.dev import eval_message_p
-from .workers.handlers.e_callbacks import pres, skip, skip_jobs, stats
+from .workers.handlers.e_callbacks import (
+    dl_stat,
+    download_button_callback,
+    pres,
+    skip,
+    skip_jobs,
+    stats,
+)
 from .workers.handlers.manage import (
     allowgroupenc,
     auto_rename,
@@ -106,6 +114,7 @@ from .workers.handlers.ai_handler import (
 cmd_suffix = conf.CMD_SUFFIX.strip()
 LOGS.info("Starting...")
 
+me = None
 
 ######## Connect ########
 
@@ -115,6 +124,10 @@ try:
     pyro.start()
 except Exception as er:
     LOGS.info(er)
+    LOGS.critical(
+        "Failed to start Telegram clients. Ensure APP_ID, API_HASH, BOT_TOKEN, and OWNER are set correctly."
+    )
+    sys.exit(1)
 
 
 ####### CMD FILTER ########
@@ -300,7 +313,7 @@ async def _(e):
 
 @tele.on(events.callbackquery.CallbackQuery(data=re.compile(b"cancel_dl(.*)")))
 async def _(e):
-    await cancel_dl(e)
+    await download_button_callback(e)
 
 
 @tele.on(events.callbackquery.CallbackQuery(data=re.compile("ihelp")))

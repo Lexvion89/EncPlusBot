@@ -1,3 +1,4 @@
+import json
 import uuid
 
 from bot import asyncio, math, os, pyro, qb_lock, qbClient, time
@@ -6,8 +7,10 @@ from bot.utils.bot_utils import (
     Qbit_c,
     get_aria2,
     get_queue,
+    hbs,
     replace_proxy,
     sync_to_async,
+    time_formatter,
 )
 from bot.utils.log_utils import log, logger
 

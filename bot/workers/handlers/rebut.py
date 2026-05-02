@@ -310,7 +310,7 @@ async def en_rename(event, args, client):
         else:
             file = await get_leech_name(link)
             if file.error:
-                return await rep_event.reply(f"`{error}`")
+                return await rep_event.reply(f"`{file.error}`")
             if not is_video_file(file.name):
                 error = not_vid_msg
                 return await rep_event.reply(error)

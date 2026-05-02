@@ -1,4 +1,5 @@
 import pickle
+from pathlib import Path
 
 from pymongo import MongoClient
 
