@@ -1,7 +1,5 @@
 # [ENCPLUSBOT] — Enhanced Telegram Video Encoder
 
-[![pyLint](https://github.com/Nubuki-all/Tg-encoder/actions/workflows/pyLint.yml/badge.svg?branch=main)](https://github.com/Nubuki-all/Tg-encoder/actions/workflows/pyLint.yml)
-[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy)
 
 > **Fork of [ENC](https://github.com/Nubuki-all/Enc)** — full AI integration (Claude), Heroku one-click deploy, MongoDB persistence, health-check endpoint, auto-clean, and more commands.
 
