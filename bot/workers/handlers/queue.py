@@ -76,7 +76,8 @@ async def listqueue(event, args, client, deletable=True):
     empty_queue_msg = "`I'm as free as a bird 🦅`"
     lst_queue_msg = "`Listing queue pls wait…`"
     no_queued_msg = "`Nothing Here, yet! 💖`"
-    if not queue:
+    # queue[0] is the currently-encoding item; pendng items start at index 1
+    if not queue or len(queue) <= 1:
         await msg_sleep_delete(event, empty_queue_msg)
         return await try_delete(event) if deletable else None
     if isinstance(event, Message):

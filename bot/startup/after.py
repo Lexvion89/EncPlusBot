@@ -159,6 +159,19 @@ async def on_startup():
             await onstart()
         await entime.start()
         ejob.reset(force=True)
+        # Drop the item that was mid-encoding when bot died.
+        # queue[0] is always the "currently processing" slot; it can't be resumed
+        # after a restart, so we pop it to prevent an infinite re-encode loop.
+        from bot.utils.bot_utils import get_queue, get_bqueue
+        from bot.utils.db_utils import save2db
+        _q = get_queue()
+        if _q:
+            _first_key = list(_q.keys())[0]
+            get_bqueue().pop(_first_key, None)
+            _q.pop(_first_key)
+            await save2db()
+            await save2db("batches")
+            await logger(e="Startup: dropped mid-encoding queue[0] item to prevent loop.")
         await asyncio.sleep(30)
         asyncio.create_task(something())
     except Exception:

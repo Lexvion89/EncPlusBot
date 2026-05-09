@@ -154,6 +154,11 @@ async def thing():
         if not queue:
             await asyncio.sleep(0.5)
             return
+        # If a job is already running (ejob.busy), don't start another
+        from bot.utils.bot_utils import encode_job as _ejob
+        if _ejob.busy:
+            await asyncio.sleep(1)
+            return
         while True:
             queue_no = len(queue)
             await asyncio.sleep(0.5)

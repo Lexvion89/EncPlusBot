@@ -54,7 +54,7 @@ async def pres(e):
         _id = f"{e.chat_id}:{e.message_id}"
         req_info = decode(_id)
         if not req_info:
-            return await clean_old_message(e)
+            return await e.answer("⚠️ Bot was restarted. Encoding info unavailable.", alert=True)
         process, dl, out, user_id, stime = req_info
         _dir, ename = os.path.split(out)
         os.path.split(dl)[1]
@@ -101,7 +101,7 @@ async def skip(e, skip_jobs=False):
     _id = f"{e.chat_id}:{e.message_id}"
     req_info = decode(_id)
     if not req_info:
-        return await clean_old_message(e)
+        return await e.answer("⚠️ Bot was restarted. Use /clean to cancel current job.", alert=True)
     process, dl, en, user_id, stime = req_info
     if not (user_is_owner(e.query.user_id) or user_id == e.query.user_id):
         ans = "You're not allowed to do this!"
@@ -140,7 +140,7 @@ async def stats(e):
         data = e.pattern_match.group(1).decode().strip()
         req_info = decode(_id)
         if not req_info:
-            return await clean_old_message(e)
+            return await e.answer("⚠️ Bot was restarted. Stats unavailable.", alert=True)
         process, dl, out, user_id, stime = req_info
         ot = hbs(int(Path(out).stat().st_size))
         ov = hbs(int(Path(dl).stat().st_size))
