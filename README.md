@@ -9,6 +9,7 @@ A fast, clean Telegram video encoding bot built on FFmpeg and HandBrake.
 
 ## What's changed in this fork
 
+- ❌ **AI/Claude features removed** — no external API dependencies, faster startup
 - 🔕 **Auto-encode on file send is OFF by default** — use `/add` to queue manually
   - Set `AUTO_ENCODE=True` in `.env` to restore old auto-queue behaviour
 - 📋 **Cleaner command menu** — reorganised by category, easier to scan
