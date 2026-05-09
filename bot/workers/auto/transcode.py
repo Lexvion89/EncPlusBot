@@ -2,7 +2,7 @@ from os.path import split as path_split
 from os.path import splitext as split_ext
 from shutil import copy2 as copy_file
 
-from bot import asyncio, mux_file, pyro, tele, time
+from bot import asyncio, mux_file, pyro, queue_lock, tele, time
 from bot.config import conf
 from bot.others.exceptions import AlreadyDl
 from bot.startup.before import entime
@@ -120,7 +120,7 @@ async def forward_(name, out, ds, mi, f, ani, n, pf):
         await logger(Exception)
 
 
-def skip(queue_id):
+async def skip(queue_id):
     ejob.busy = True
     ejob.done()
     if ejob.pending():
@@ -129,14 +129,15 @@ def skip(queue_id):
         return
     bqueue = get_bqueue()
     queue = get_queue()
-    try:
-        bqueue.pop(queue_id)
-    except Exception:
-        pass
-    try:
-        queue.pop(queue_id)
-    except Exception:
-        pass
+    async with queue_lock:
+        try:
+            bqueue.pop(queue_id)
+        except Exception:
+            pass
+        try:
+            queue.pop(queue_id)
+        except Exception:
+            pass
 
 
 async def something():
@@ -184,7 +185,7 @@ async def thing():
             if name is None:
                 einfo.batch = None
                 ejob.complete()
-                skip(queue_id)
+                await skip(queue_id)
                 await save2db()
                 await save2db("batches")
                 await asyncio.sleep(2)
@@ -248,7 +249,7 @@ async def thing():
                     )
             if not downloaded or download.is_cancelled:
                 ejob.complete()
-                skip(queue_id)
+                await skip(queue_id)
                 mark_file_as_done(einfo.select, queue_id)
                 await save2db()
                 await save2db("batches")
@@ -271,7 +272,7 @@ async def thing():
                 return
         except Exception:
             await logger(Exception)
-            skip(queue_id)
+            await skip(queue_id)
             mark_file_as_done(einfo.select, queue_id)
             await save2db()
             await save2db("batches")
@@ -342,7 +343,7 @@ async def thing():
         )
         if encode.process.returncode != 0:
             s_remove(out)
-            skip(queue_id)
+            await skip(queue_id)
             mark_file_as_done(einfo.select, queue_id)
             e_cancel().pop(_id) if e_cancel().get(_id) else None
             await save2db()
@@ -393,7 +394,7 @@ async def thing():
             )
             if encode.process.returncode != 0:
                 s_remove(out, _out)
-                skip(queue_id)
+                await skip(queue_id)
                 mark_file_as_done(einfo.select, queue_id)
                 e_cancel().pop(_id) if e_cancel().get(_id) else None
                 await save2db()
@@ -430,7 +431,7 @@ async def thing():
             await msg_p.edit(m)
             if op:
                 await op.edit(m)
-            skip(queue_id)
+            await skip(queue_id)
             mark_file_as_done(einfo.select, queue_id)
             await save2db()
             await save2db("batches")
@@ -477,7 +478,7 @@ async def thing():
         await st_msg.copy(chat_id=log_channel) if op else None
         await forward_task
 
-        skip(queue_id)
+        await skip(queue_id)
         mark_file_as_done(einfo.select, queue_id)
         await save2db()
         await save2db("batches")
@@ -486,6 +487,13 @@ async def thing():
 
     except Exception:
         await logger(Exception)
+        try:
+            await skip(queue_id)
+            mark_file_as_done(einfo.select, queue_id)
+            await save2db()
+            await save2db("batches")
+        except Exception:
+            pass
         error = (
             "Due to an unknown error "
             "bot has been paused indefinitely\n"

@@ -201,7 +201,7 @@ async def temp_unauth(event, args, client):
     sender = event.sender_id
     error = "Failed!,\nCan't remove from temporarily allowed users"
     if not user_is_owner(sender):
-        return event.reply("Not Happening.")
+        return await event.reply("Not Happening.")
     if event.is_reply:
         rep_event = await event.get_reply_message()
         new_id = rep_event.sender_id
@@ -246,7 +246,7 @@ async def temp_auth(event, args, client):
     sender = event.sender_id
     error = "Failed!,\nCan't add to temporarily allowed users"
     if not user_is_owner(sender):
-        return event.reply("Nope, not happening.")
+        return await event.reply("Nope, not happening.")
     if event.is_reply:
         rep_event = await event.get_reply_message()
         new_id = rep_event.sender_id

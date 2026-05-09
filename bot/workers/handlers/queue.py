@@ -791,21 +791,22 @@ async def pencode(message, args=None, sender_id=None, flag=None):
             anilist = flag.da
             cust_v = flag.v
             force_name = flag.n
-        queue.update(
-            {
-                (chat_id, message.id): [
-                    name,
-                    (sender_id, message),
-                    (
-                        cust_v or get_v(),
-                        cust_fil or get_f(),
-                        ("tg", "None"),
-                        force_name,
-                        (anilist, uri),
-                    ),
-                ]
-            }
-        )
+        async with queue_lock:
+            queue.update(
+                {
+                    (chat_id, message.id): [
+                        name,
+                        (sender_id, message),
+                        (
+                            cust_v or get_v(),
+                            cust_fil or get_f(),
+                            ("tg", "None"),
+                            force_name,
+                            (anilist, uri),
+                        ),
+                    ]
+                }
+            )
         await save2db()
         if len(queue) > 1 or bot_is_paused():
             await xxx.edit(
@@ -1069,15 +1070,16 @@ async def edit_queue(event, args, client):
         if flag.v and flag.v.casefold() in ("none", "disable", "off"):
             cust_v = v = None
         uri = flag.u or uri
-        queue.update(
-            {
-                key: [
-                    flag.d or file_name,
-                    s_msg,
-                    (cust_v or v, cust_fil or f, m, flag.n or n, (anilist, uri)),
-                ]
-            }
-        )
+        async with queue_lock:
+            queue.update(
+                {
+                    key: [
+                        flag.d or file_name,
+                        s_msg,
+                        (cust_v or v, cust_fil or f, m, flag.n or n, (anilist, uri)),
+                    ]
+                }
+            )
         await save2db()
         await save2db("batches")
         await event.reply("`Edited queued item successfully.`")
